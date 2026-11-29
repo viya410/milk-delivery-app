@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.milkdelivery.app',
-  appName: 'Milk Delivery',
+  appId: 'in.rkfarms.app',
+  appName: 'RK Farms',
   webDir: 'dist/milk-delivery-app/browser',
   server: {
     androidScheme: 'https',
