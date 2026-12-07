@@ -1745,3 +1745,17 @@ Navbar + Hero + Features + Process + Plans
   .timeline { margin-top: 28px; }
   .faq-grid { margin-top: 24px; gap: 14px; }
 }
+
+/* Keep landing page content and footer inside narrow Android viewports. */
+:host { display:block; width:100%; max-width:100%; overflow-x:clip; }
+:host *, :host *::before, :host *::after { box-sizing:border-box; }
+.container { width:min(100% - 32px, 1200px); margin-inline:auto; }
+.footer-content { width:100%; min-width:0; flex-wrap:wrap; }
+.footer-links { min-width:0; max-width:100%; flex-wrap:wrap; justify-content:center; gap:12px 18px; }
+@media (max-width:768px) {
+  .footer { padding:36px 0 calc(36px + env(safe-area-inset-bottom)); }
+  .footer-content { gap:18px; padding-inline:16px; }
+  .footer-links a { overflow-wrap:anywhere; font-size:12px; }
+  .hero-video, .hero-video-content { width:100%; max-width:100%; }
+  .hero-proof { flex-wrap:wrap; }
+}
