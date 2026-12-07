@@ -1,4 +1,4 @@
-name: Build RK Farms Android APK
+name: Build RK Farms Android
 
 on:
   push:
@@ -11,9 +11,14 @@ permissions:
 
 jobs:
   build-android:
-    name: Build debug APK
+    name: Build Android app
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
 
     steps:
       - name: Check out repository
@@ -58,9 +63,7 @@ jobs:
       - name: Accept Android SDK licenses
         shell: bash
         run: |
-          # sdkmanager exits successfully after accepting licenses, but the
-          # yes process can receive SIGPIPE when sdkmanager closes stdin.
-          # Avoid pipefail here so that SIGPIPE from yes does not fail the job.
+          # sdkmanager may close stdin before yes exits; do not use pipefail here.
           set -eu
           yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses
 
@@ -85,18 +88,72 @@ jobs:
         working-directory: frontend
         run: npx cap add android
 
+      - name: Set Android version code
+        working-directory: frontend
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION_CODE="$GITHUB_RUN_NUMBER"
+          VERSION_NAME="1.0.$GITHUB_RUN_NUMBER"
+          python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+
+          gradle_file = Path("android/app/build.gradle")
+          content = gradle_file.read_text()
+          version_code = os.environ["GITHUB_RUN_NUMBER"]
+          version_name = f"1.0.{version_code}"
+          content, code_count = re.subn(r"versionCode\\s+\\d+", f"versionCode {version_code}", content, count=1)
+          content, name_count = re.subn(r'versionName\\s+"[^"]+"', f'versionName "{version_name}"', content, count=1)
+          if code_count != 1 or name_count != 1:
+              raise SystemExit("Could not safely update Android versionCode/versionName in generated build.gradle")
+          gradle_file.write_text(content)
+          print(f"Android version: {version_name} (code {version_code})")
+          PY
+
       - name: Sync Capacitor Android project
         working-directory: frontend
         run: npx cap sync android
 
-      - name: Build debug APK
+      - name: Build debug APK (device testing)
         working-directory: frontend/android
         run: ./gradlew --no-daemon assembleDebug
 
-      - name: Upload APK artifact
+      - name: Prepare upload signing key
+        if: env.ANDROID_KEYSTORE_BASE64 != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          KEYSTORE_PATH="$RUNNER_TEMP/rk-farms-upload-key.jks"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          test -s "$KEYSTORE_PATH"
+          echo "ANDROID_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+
+      - name: Build signed Android App Bundle for Google Play
+        if: env.ANDROID_KEYSTORE_BASE64 != '' && env.ANDROID_KEYSTORE_PASSWORD != '' && env.ANDROID_KEY_ALIAS != '' && env.ANDROID_KEY_PASSWORD != ''
+        working-directory: frontend
+        shell: bash
+        run: |
+          npx cap build android \
+            --keystorepath "$ANDROID_KEYSTORE_PATH" \
+            --keystorepass "$ANDROID_KEYSTORE_PASSWORD" \
+            --keystorealias "$ANDROID_KEY_ALIAS" \
+            --keystorealiaspass "$ANDROID_KEY_PASSWORD" \
+            --androidreleasetype AAB
+
+      - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: rk-farms-debug-apk
           path: frontend/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload signed AAB
+        if: env.ANDROID_KEYSTORE_BASE64 != '' && env.ANDROID_KEYSTORE_PASSWORD != '' && env.ANDROID_KEY_ALIAS != '' && env.ANDROID_KEY_PASSWORD != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: rk-farms-release-aab
+          path: frontend/android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 14
