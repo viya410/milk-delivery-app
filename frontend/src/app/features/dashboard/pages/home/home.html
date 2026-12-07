@@ -147,8 +147,12 @@
   </section>
 } @else {
   <div class="dashboard-loading">
-    <div class="loader">🥛</div>
-
-    <h2>Loading your dashboard...</h2>
+    <div #dashboardLoader class="farm-loader" aria-hidden="true">
+      <span class="farm-loader-leaf leaf-one"></span>
+      <span class="farm-loader-leaf leaf-two"></span>
+      <span class="farm-loader-core"></span>
+    </div>
+    <h2>Preparing your farm-fresh dashboard</h2>
+    <p>Gathering your latest orders and account details…</p>
   </div>
 }
