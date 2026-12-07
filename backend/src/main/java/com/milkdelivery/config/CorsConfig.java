@@ -18,6 +18,7 @@ public class CorsConfig {
         configuration.setAllowedOrigins(
                 List.of(
                         "http://localhost:4200",
+                        "https://localhost",
                         "https://milk-delivery-app.vishnu-nnv.workers.dev"
                 )
         );
