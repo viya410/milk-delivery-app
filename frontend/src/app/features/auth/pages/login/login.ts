@@ -56,7 +56,6 @@ export class Login {
 
   private loaderService = inject(LoaderService);
 
-  private readonly minimumLoaderTime = 2700;
 
   loading = false;
 
@@ -88,9 +87,6 @@ export class Login {
 
     this.errorMessage = '';
 
-    // Remember when the loader started
-    const loaderStartedAt = Date.now();
-
     // Show full-screen video loader
     this.loaderService.show();
 
@@ -102,14 +98,7 @@ export class Login {
         next: () => {
           const role = this.authService.user()?.role;
 
-          // Calculate how long the loader
-          // has already been visible
-          const elapsedTime = Date.now() - loaderStartedAt;
-
-          // Only wait for the remaining time
-          const remainingTime = Math.max(0, this.minimumLoaderTime - elapsedTime);
-
-          setTimeout(async () => {
+          (async () => {
             try {
               if (role === 'ROLE_ADMIN') {
                 await this.router.navigateByUrl('/admin/dashboard');
@@ -134,9 +123,11 @@ export class Login {
           // Hide immediately on failed login
           this.loaderService.hide();
 
-          this.errorMessage = 'Invalid username or password';
-
-          this.toasterService.error('Invalid username or password.');
+          const message = error?.status === 0
+            ? 'Unable to reach RK Farms. Check your internet connection and try again.'
+            : (error?.status === 401 ? 'Invalid username or password.' : 'Login failed. Please try again.');
+          this.errorMessage = message;
+          this.toasterService.error(message);
         },
       });
   }
