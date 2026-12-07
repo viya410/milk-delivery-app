@@ -130,3 +130,4 @@
   .primary-auth-button { min-height:39px; }
   .auth-switch { margin-top:11px; }
 }
+\n/* On phones, prioritize the sign-in form instead of the decorative split-screen panel. */\n@media (max-width: 640px) {\n  .auth-visual { display: none; }\n  .auth-panel { min-height: 100svh; min-height: 100dvh; }\n  .auth-copy, .auth-form { animation: none; }\n}\n
