@@ -9,6 +9,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
 import { AdminProduct } from '../models/admin-product.model';
+import { ProductService } from './product';
 
 @Injectable({
   providedIn: 'root'
@@ -16,6 +17,8 @@ import { AdminProduct } from '../models/admin-product.model';
 export class AdminProductService {
 
   private http = inject(HttpClient);
+
+  private productService = inject(ProductService);
 
   private apiUrl = `${environment.apiUrl}/admin/products`;
 
@@ -51,6 +54,7 @@ export class AdminProductService {
       .pipe(
         tap(() => {
 
+          this.productService.clearCache();
           this.loadProducts().subscribe();
 
         })
