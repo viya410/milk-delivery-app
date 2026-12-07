@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject } from '@angular/core';
+import { AfterViewChecked, Component, ElementRef, OnDestroy, OnInit, ViewChild, computed, inject } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
 
@@ -7,6 +7,7 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../../core/services/auth';
 import { DashboardService } from '../../../../core/services/dashboard';
 import { OrderService } from '../../../../core/services/order';
+import { MotionService } from '../../../../core/services/motion';
 
 @Component({
   selector: 'app-home',
@@ -15,7 +16,7 @@ import { OrderService } from '../../../../core/services/order';
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })
-export class Home implements OnInit {
+export class Home implements OnInit, AfterViewChecked, OnDestroy {
   private readonly dashboardService = inject(DashboardService);
 
   private readonly orderService = inject(OrderService);
@@ -23,6 +24,9 @@ export class Home implements OnInit {
   private readonly router = inject(Router);
 
   private readonly authService = inject(AuthService);
+  private readonly motion = inject(MotionService);
+  @ViewChild('dashboardLoader') private dashboardLoader?: ElementRef<HTMLElement>;
+  private loaderAnimated = false;
 
   readonly userName = this.authService.user()?.fullName ?? 'User';
 
@@ -57,6 +61,21 @@ export class Home implements OnInit {
   });
 
   readonly recentOrders = computed(() => this.orderService.orders().slice(0, 3));
+
+  ngAfterViewChecked(): void {
+    const loader = this.dashboardLoader?.nativeElement;
+    if (loader && !this.loaderAnimated) {
+      this.loaderAnimated = true;
+      this.motion.animateDashboardLoader(loader);
+    } else if (!loader && this.loaderAnimated) {
+      this.loaderAnimated = false;
+    }
+  }
+
+  ngOnDestroy(): void {
+    const loader = this.dashboardLoader?.nativeElement;
+    if (loader) this.motion.stopDashboardLoader(loader);
+  }
 
   ngOnInit(): void {
     this.dashboardService.getSummary().subscribe();
