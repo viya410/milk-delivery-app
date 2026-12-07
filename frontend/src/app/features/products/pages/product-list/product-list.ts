@@ -61,7 +61,7 @@ export class ProductList implements OnInit, AfterViewInit, OnDestroy {
 
   ngAfterViewInit(): void {
     this.tileChanges = this.productTiles.changes.subscribe((tiles: QueryList<ElementRef<HTMLElement>>) => {
-      this.motion.animateEntrance(tiles.toArray().map((tile) => tile.nativeElement));
+      this.motion.animateCategoryFilter(tiles.toArray().map((tile) => tile.nativeElement), this.farmCategory.selected());
     });
   }
 
