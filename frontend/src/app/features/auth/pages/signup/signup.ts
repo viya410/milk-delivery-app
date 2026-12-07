@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 
 import { Router, RouterLink } from '@angular/router';
 
@@ -32,7 +32,7 @@ import { AuthService } from '../../../../core/services/auth';
   templateUrl: './signup.html',
   styleUrl: './signup.scss',
 })
-export class Signup {
+export class Signup {\n  private readonly passwordRules = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{8,}$/;\n\n  private readonly passwordsMatch = (control: AbstractControl): ValidationErrors | null => {\n    const password = control.get('password')?.value;\n    const confirmation = control.get('confirmPassword')?.value;\n    return !confirmation || password === confirmation ? null : { passwordMismatch: true };\n  };
   private readonly router = inject(Router);
 
   private readonly fb = inject(FormBuilder);
@@ -63,7 +63,7 @@ export class Signup {
 
     email: ['', [Validators.email]],
 
-    password: ['', [Validators.required, Validators.minLength(6)]],
+    password: ['', [Validators.required, Validators.pattern(this.passwordRules)]],
 
     confirmPassword: ['', Validators.required],
 
@@ -139,7 +139,7 @@ export class Signup {
 
         console.error(error);
 
-        alert(error?.error?.message ?? error?.error ?? 'Signup failed');
+        const message = error?.status === 0\n          ? 'Unable to reach RK Farms. Check your internet connection and try again.'\n          : (error?.error?.message ?? error?.error ?? 'Signup failed. Please try again.');\n        alert(message);
       },
     });
   }
