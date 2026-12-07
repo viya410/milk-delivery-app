@@ -63,8 +63,11 @@ jobs:
       - name: Accept Android SDK licenses
         shell: bash
         run: |
-          # sdkmanager may close stdin before yes exits; do not use pipefail here.
-          set -eu
+          # GitHub's bash runner enables pipefail by default. sdkmanager can
+          # close stdin after accepting all licenses, causing yes to receive
+          # SIGPIPE. Disable pipefail for this pipeline; sdkmanager is the
+          # final command and its exit status determines success.
+          set +o pipefail
           yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses
 
       - name: Install Android SDK packages
