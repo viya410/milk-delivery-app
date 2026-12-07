@@ -31,6 +31,36 @@ export class MotionService {
     );
   }
 
+
+  animateCategoryFilter(elements: HTMLElement[], category: 'DAIRY' | 'POULTRY' | 'VEGETABLES'): void {
+    const targets = elements.filter(Boolean);
+    if (!targets.length) return;
+    if (this.prefersReducedMotion()) { gsap.set(targets, { clearProps: 'all' }); return; }
+    const entrance = category === 'POULTRY'
+      ? { x: 18, y: 0, rotation: 0.4 }
+      : category === 'VEGETABLES' ? { x: 0, y: 18, scale: 0.96 } : { x: 0, y: 12, scale: 0.985 };
+    gsap.fromTo(targets, { autoAlpha: 0, ...entrance }, {
+      autoAlpha: 1, x: 0, y: 0, scale: 1, rotation: 0,
+      duration: 0.42, stagger: 0.055, ease: 'power2.out', clearProps: 'transform',
+    });
+  }
+
+  animateDashboardLoader(element: HTMLElement): void {
+    if (this.prefersReducedMotion()) return;
+    const leaves = element.querySelectorAll('.farm-loader-leaf');
+    const core = element.querySelector('.farm-loader-core');
+    gsap.killTweensOf([element, ...Array.from(leaves), core]);
+    gsap.to(element, { scale: 1.04, duration: 0.8, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+    gsap.to(leaves, { rotation: (index) => index === 0 ? 24 : -24, transformOrigin: 'bottom center', duration: 0.8, yoyo: true, repeat: -1, stagger: 0.2, ease: 'sine.inOut' });
+    if (core) gsap.to(core, { scale: 0.82, duration: 0.8, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+  }
+
+  stopDashboardLoader(element: HTMLElement): void {
+    const targets = [element, ...Array.from(element.querySelectorAll('.farm-loader-leaf')), element.querySelector('.farm-loader-core')];
+    gsap.killTweensOf(targets);
+    gsap.set(targets, { clearProps: 'all' });
+  }
+
   animateCartFly(image: HTMLImageElement, target: HTMLElement): void {
     if (this.prefersReducedMotion()) return;
     const source = image.getBoundingClientRect();
