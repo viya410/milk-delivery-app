@@ -32,7 +32,14 @@ import { AuthService } from '../../../../core/services/auth';
   templateUrl: './signup.html',
   styleUrl: './signup.scss',
 })
-export class Signup {\n  private readonly passwordRules = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{8,}$/;\n\n  private readonly passwordsMatch = (control: AbstractControl): ValidationErrors | null => {\n    const password = control.get('password')?.value;\n    const confirmation = control.get('confirmPassword')?.value;\n    return !confirmation || password === confirmation ? null : { passwordMismatch: true };\n  };
+export class Signup {
+  private readonly passwordRules = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{8,}$/;
+
+  private readonly passwordsMatch = (control: AbstractControl): ValidationErrors | null => {
+    const password = control.get('password')?.value;
+    const confirmation = control.get('confirmPassword')?.value;
+    return !confirmation || password === confirmation ? null : { passwordMismatch: true };
+  };
   private readonly router = inject(Router);
 
   private readonly fb = inject(FormBuilder);
@@ -87,11 +94,7 @@ export class Signup {\n  private readonly passwordRules = /^(?=.*[a-z])(?=.*[A-Z
 
     const formValue = this.signupForm.getRawValue();
 
-    if (formValue.password !== formValue.confirmPassword) {
-      alert('Passwords do not match');
-
-      return;
-    }
+    if (this.signupForm.hasError('passwordMismatch')) return;
 
     const payload = {
       fullName: formValue.fullName.trim(),
@@ -139,7 +142,10 @@ export class Signup {\n  private readonly passwordRules = /^(?=.*[a-z])(?=.*[A-Z
 
         console.error(error);
 
-        const message = error?.status === 0\n          ? 'Unable to reach RK Farms. Check your internet connection and try again.'\n          : (error?.error?.message ?? error?.error ?? 'Signup failed. Please try again.');\n        alert(message);
+        const message = error?.status === 0
+          ? 'Unable to reach RK Farms. Check your internet connection and try again.'
+          : (error?.error?.message ?? error?.error ?? 'Signup failed. Please try again.');
+        alert(message);
       },
     });
   }
