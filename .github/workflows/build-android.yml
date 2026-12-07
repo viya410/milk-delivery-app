@@ -55,11 +55,19 @@ jobs:
           echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
           "$SDKMANAGER" --version
 
+      - name: Accept Android SDK licenses
+        shell: bash
+        run: |
+          # sdkmanager exits successfully after accepting licenses, but the
+          # yes process can receive SIGPIPE when sdkmanager closes stdin.
+          # Avoid pipefail here so that SIGPIPE from yes does not fail the job.
+          set -eu
+          yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses
+
       - name: Install Android SDK packages
         shell: bash
         run: |
           set -euo pipefail
-          yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses
           sdkmanager --sdk_root="$ANDROID_HOME" \
             "platform-tools" \
             "platforms;android-36" \
