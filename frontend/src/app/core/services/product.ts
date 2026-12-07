@@ -1,28 +1,36 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable, catchError, shareReplay, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { HttpParams } from '@angular/common/http';
 import { ProductCategory } from '../../features/products/models/product';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class ProductService {
+  private readonly http = inject(HttpClient);
+  private readonly apiUrl = `${environment.apiUrl}/products`;
+  private readonly cache = new Map<ProductCategory, Observable<any[]>>();
 
-  private http = inject(HttpClient);
-
-  private apiUrl =
-    `${environment.apiUrl}/products`;
-
-  getProducts(category: ProductCategory = 'DAIRY') {
+  getProducts(category: ProductCategory = 'DAIRY', forceRefresh = false): Observable<any[]> {
+    const cached = this.cache.get(category);
+    if (cached && !forceRefresh) return cached;
     const params = new HttpParams().set('category', category);
-    return this.http.get<any[]>(this.apiUrl, { params });
+    const request = this.http.get<any[]>(this.apiUrl, { params }).pipe(
+      catchError((error) => {
+        this.cache.delete(category);
+        return throwError(() => error);
+      }),
+      shareReplay({ bufferSize: 1, refCount: false }),
+    );
+    this.cache.set(category, request);
+    return request;
   }
 
   getProductById(id: number) {
+    return this.http.get<any>(`${this.apiUrl}/${id}`);
+  }
 
-    return this.http.get<any>(
-      `${this.apiUrl}/${id}`
-    );
+  clearCache(category?: ProductCategory): void {
+    if (category) this.cache.delete(category);
+    else this.cache.clear();
   }
 }
