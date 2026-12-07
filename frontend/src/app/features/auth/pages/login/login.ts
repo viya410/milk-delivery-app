@@ -125,10 +125,10 @@ export class Login {
 
               this.loaderService.hide();
             }
-          }, remainingTime);
+          })();
         },
 
-        error: () => {
+        error: (error) => {
           this.loading = false;
 
           // Hide immediately on failed login
