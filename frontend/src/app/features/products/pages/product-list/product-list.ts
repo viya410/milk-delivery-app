@@ -88,7 +88,9 @@ export class ProductList implements OnInit, AfterViewInit, OnDestroy {
       error: (error) => {
         console.error(error);
 
-        this.errorMessage.set('Unable to load products. Please check your connection and try again.');
+        this.errorMessage.set(error?.status === 0
+          ? 'Could not reach RK Farms. Check your internet connection and try again.'
+          : 'Products could not be loaded. Please try again in a moment.');
 
         this.loading.set(false);
       },
