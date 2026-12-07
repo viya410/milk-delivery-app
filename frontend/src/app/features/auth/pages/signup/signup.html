@@ -66,9 +66,6 @@
         }
       </div>
 
-        @if (signupForm.controls.confirmPassword.touched && signupForm.hasError('passwordMismatch')) {
-          <small class="field-error full-field">Passwords do not match.</small>
-        }
       <mat-checkbox formControlName="termsAccepted" class="terms-check">I agree to the Terms & Conditions</mat-checkbox>
       <button class="primary-auth-button" type="submit" [disabled]="loading">
         @if (loading) { <span class="button-spinner"></span> Creating your account... }
