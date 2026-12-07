@@ -409,3 +409,4 @@
 @media (prefers-reduced-motion: reduce) {
   .product-tile { animation: none; }
 }
+\n/* Avoid the browser's native search clear icon duplicating our custom clear button. */\n.search-box input[type="text"] { appearance: none; -webkit-appearance: none; }\n.search-box { min-width: 0; width: 100%; box-sizing: border-box; }\n.products-page, .products-grid, .product-tile { min-width: 0; max-width: 100%; }\n
