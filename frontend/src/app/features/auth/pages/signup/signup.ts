@@ -33,7 +33,7 @@ import { AuthService } from '../../../../core/services/auth';
   styleUrl: './signup.scss',
 })
 export class Signup {
-  private readonly passwordRules = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{8,}$/;
+  private readonly passwordRules = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
 
   private readonly passwordsMatch = (control: AbstractControl): ValidationErrors | null => {
     const password = control.get('password')?.value;
