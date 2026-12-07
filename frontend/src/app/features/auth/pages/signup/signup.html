@@ -61,6 +61,9 @@
           <label for="signup-confirm">Confirm password</label>
           <div class="input-wrap"><mat-icon>verified_user</mat-icon><input id="signup-confirm" matInput [type]="hideConfirmPassword() ? 'password' : 'text'" formControlName="confirmPassword" autocomplete="new-password" placeholder="Re-enter password" /><button class="visibility-button" type="button" (click)="hideConfirmPassword.set(!hideConfirmPassword())"><mat-icon>{{ hideConfirmPassword() ? 'visibility' : 'visibility_off' }}</mat-icon></button></div>
         </div>
+        @if (signupForm.controls.confirmPassword.touched && signupForm.hasError('passwordMismatch')) {
+          <small class="field-error full-field">Passwords do not match.</small>
+        }
       </div>
 
       <mat-checkbox formControlName="termsAccepted" class="terms-check">I agree to the Terms & Conditions</mat-checkbox>
