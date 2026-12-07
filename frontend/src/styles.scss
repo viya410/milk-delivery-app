@@ -19,7 +19,8 @@ body {
   background-color: var(--mat-sys-surface);
   color: var(--mat-sys-on-surface);
   font: var(--mat-sys-body-medium);
-  overflow-x: clip;\n  overscroll-behavior-x: none;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
   overflow-y: auto;
   -webkit-tap-highlight-color: transparent;
 }
