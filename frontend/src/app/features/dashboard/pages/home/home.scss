@@ -1010,3 +1010,11 @@
     font-size: 18px;
   }
 }
+
+/* Farm-inspired dashboard loader; GSAP drives the leaf and seed movement. */
+.farm-loader { position:relative; width:76px; height:76px; display:grid; place-items:center; margin-bottom:18px; border-radius:50%; background:radial-gradient(circle,#f0f8e8 0 52%,transparent 53%); }
+.farm-loader-core { width:22px; height:22px; border-radius:50% 50% 50% 8%; transform:rotate(-45deg); background:linear-gradient(135deg,#8bc34a,#2e7d32); box-shadow:0 5px 14px rgba(46,125,50,.22); }
+.farm-loader-leaf { position:absolute; width:20px; height:32px; border-radius:100% 0 100% 0; background:linear-gradient(145deg,#c5e96b,#4caf50); transform-origin:bottom center; }
+.leaf-one { top:4px; left:18px; transform:rotate(-35deg); }
+.leaf-two { top:4px; right:18px; transform:rotate(35deg) scaleX(-1); }
+.dashboard-loading p { margin:0; color:#75836f; font-size:13px; text-align:center; }
